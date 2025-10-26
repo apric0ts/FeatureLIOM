@@ -27,4 +27,9 @@ setup(
         ('share/FeatureLIOM', ['package.xml']),
         (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
     ],
+    options={
+        'build_scripts': {
+            'executable': '/usr/bin/env python3',
+        },
+    },
 )

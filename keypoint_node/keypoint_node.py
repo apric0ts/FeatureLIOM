@@ -7,7 +7,7 @@ from std_msgs.msg import Header, Int32MultiArray
 import struct
 from sensor_msgs_py import point_cloud2
 
-from ruamel import yaml
+import ruamel.yaml as yaml
 import os
 import time
 
@@ -86,6 +86,7 @@ class KeypointNode(Node):
 
         if os.path.isfile(ckpt_path) and use_model:
             print(f"Loaded model from {ckpt_path}")
+            self.get_logger().info(f"Loaded model from {ckpt_path}")
             self.bimodal_model.load_state_dict(torch.load(ckpt_path))
 
         self.bimodal_model = self.bimodal_model.cuda()
@@ -96,6 +97,7 @@ class KeypointNode(Node):
             _ = self.bimodal_model(randinput, None)
 
         print("Initialization Finished")
+        self.get_logger().info("Initialization Finished")
     
 
     def pcd_callback(self, msg):
