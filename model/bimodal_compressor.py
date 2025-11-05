@@ -5,6 +5,7 @@ import numpy as np
 import octree_handler
 
 from model.kpconv import KPConv
+from model.kpconvx import KPMini
 
 
 class BimodalCompressor(nn.Module):
@@ -46,15 +47,30 @@ class BimodalCompressor(nn.Module):
         self.kernel_radius = config['kernel_radius']
         self.num_kernel_points = config['num_kernel_points']
         self.kp_extent = self.kernel_radius / (self.num_kernel_points**(1/3)-1)*1.5
-        self.kp_conv = KPConv(
-            kernel_size  = self.num_kernel_points,
-            p_dim        = 3,
-            in_channels  = kp_in_dim,
-            out_channels = self.output_feature_dim,
-            KP_extent    = self.kp_extent,
-            radius       = self.kernel_radius,
-            deformable   = config['deformable']
-        )
+
+        match self.config['point_convolution_network']:
+            case "kpconv":
+                self.kp_conv = KPConv(
+                    kernel_size  = self.num_kernel_points,
+                    p_dim        = 3,
+                    in_channels  = kp_in_dim,
+                    out_channels = self.output_feature_dim,
+                    KP_extent    = self.kp_extent,
+                    radius       = self.kernel_radius,
+                    deformable   = config['deformable']
+                )
+            case "kpconvx":
+                self.kp_conv = KPMini(
+                    channels=self.output_feature_dim,
+                    shell_sizes=[self.num_kernel_points], # The number of kernel points per shell. We only have one shell though, so
+                    radius=self.kernel_radius, # The radius used for kernel point init.
+                    sigma=self.kp_extent, # The influence radius of each kernel point.
+                    Cmid=0, # We want depthwise component
+                )
+            case _:
+                print("Invalid setting")
+                exit(1)
+        
         
         if self.use_position_embedding:
             self.position_embedding_hidden_dim = config['position_embedding_hidden_dim'] if 'position_embedding_hidden_dim' in config else 64
@@ -151,7 +167,7 @@ class BimodalCompressor(nn.Module):
             q_pts       = points,
             s_pts       = points,
             neighb_inds = neighbors_index,
-            x           = features 
+            s_feats     = features 
         )
 
         # Shape: n_s, processed_feature_dim

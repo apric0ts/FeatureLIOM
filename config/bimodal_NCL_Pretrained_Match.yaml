@@ -35,6 +35,7 @@ anneal_strategy : "cos"
 #    Network Architecture
 # ==========================
 model                     : "bimodal"
+point_convolution_network : "kpconvx" 
 input_feature_dim         : 1
 output_feature_dim        : 32
 use_position_embedding    : True

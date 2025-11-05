@@ -243,7 +243,7 @@ class KPConv(nn.Module):
 
 
 
-    def forward(self, q_pts, s_pts, neighb_inds, x):
+    def forward(self, q_pts, s_pts, neighb_inds, s_feats):
 
         ###################
         # Offset generation
@@ -252,7 +252,7 @@ class KPConv(nn.Module):
         if self.deformable:
 
             # Get offsets with a KPConv that only takes part of the features
-            self.offset_features = self.offset_conv(q_pts, s_pts, neighb_inds, x) + self.offset_bias
+            self.offset_features = self.offset_conv(q_pts, s_pts, neighb_inds, s_feats) + self.offset_bias
 
             if self.modulated:
 

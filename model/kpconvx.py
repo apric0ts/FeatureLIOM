@@ -17,9 +17,6 @@ import torch.nn as nn
 import numpy as np
 from torch import Tensor
 from torch.nn.init import kaiming_uniform_
-
-from models.generic_blocks import gather, index_select, radius_gaussian, UnaryBlock, build_mlp
-
 # ----------------------------------------------------------------------------------------------------------------------
 #
 #           Simple functions
